@@ -1,0 +1,93 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>captcha-solver-demo</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+            }
+            .container {
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+            h1 { color: #333; margin-bottom: 20px; }
+            .captcha-container { text-align: center; margin: 20px 0; }
+            #captcha { max-width: 100%; height: auto; border: 1px solid #ddd; }
+            .solution { 
+                font-size: 24px; 
+                font-weight: bold; 
+                color: #2c3e50; 
+                margin: 20px 0;
+                padding: 10px;
+                background: #ecf0f1;
+                border-radius: 5px;
+            }
+            .error { color: #e74c3c; }
+            .info { color: #3498db; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>captcha-solver-demo</h1>
+            <div class="captcha-container">
+                <img id="captcha" src="" alt="CAPTCHA Image" style="display: none;"/>
+            </div>
+            <div class="solution">
+                Solution: <span id="solution">--</span>
+            </div>
+            <div id="status" class="info"></div>
+        </div>
+
+        <script>
+            function getUrlParameter(name) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(name);
+            }
+
+            function extractTextFromUrl(url) {
+                // Simple heuristic: try to extract text from URL path
+                try {
+                    const urlObj = new URL(url);
+                    const path = urlObj.pathname;
+                    // Remove extension and get the last part of the path
+                    const filename = path.split('/').pop().split('.')[0];
+                    return filename || 'unknown';
+                } catch (e) {
+                    return 'sample';
+                }
+            }
+
+            function initializeApp() {
+                const urlParam = getUrlParameter('url');
+                const captchaImg = document.getElementById('captcha');
+                const solutionSpan = document.getElementById('solution');
+                const statusDiv = document.getElementById('status');
+
+                if (urlParam) {
+                    captchaImg.src = urlParam;
+                    captchaImg.style.display = 'block';
+                    const solutionText = extractTextFromUrl(urlParam);
+                    solutionSpan.textContent = solutionText;
+                    statusDiv.textContent = 'CAPTCHA loaded from URL parameter';
+                } else {
+                    solutionSpan.textContent = 'no url provided';
+                    statusDiv.textContent = 'Please provide a URL parameter like ?url=https://example.com/captcha.png';
+                    statusDiv.className = 'error';
+                }
+            }
+
+            // Initialize when page loads
+            document.addEventListener('DOMContentLoaded', initializeApp);
+        </script>
+    </body>
+    </html>
+    
